@@ -144,6 +144,15 @@ html.lite .in-glow{animation:none!important}
 .btn:active{transform:scale(.98)}
 .btn-main{background:linear-gradient(135deg,#C97C8A,#9E5468);color:#fff;box-shadow:0 8px 20px rgba(158,84,104,.3)}
 .btn-gold{background:linear-gradient(135deg,#E6C98A,#C9A24D);color:#4a3412}
+.news-ext{position:relative;display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,#FFF3D6,#FBE6E8);border:1.5px solid #E6C98A;box-shadow:0 6px 18px rgba(201,162,77,.25);overflow:hidden;animation:nePop .6s cubic-bezier(.2,1.6,.4,1) both}
+.news-ext:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);animation:neShine 2.8s ease-in-out infinite}
+.news-ext .ne-ic{font-size:24px;animation:neWig 1.6s ease-in-out infinite}
+.news-ext b{display:block;color:var(--plum);font-size:14px}
+.news-ext span{font-size:12.5px;color:var(--plum2);font-weight:600}
+.news-ext span b{display:inline;font-size:12.5px;color:#9C7426}
+@keyframes nePop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+@keyframes neShine{0%,55%{left:-60%}100%{left:130%}}
+@keyframes neWig{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(0)}}
 .btn-soft{background:#fff;color:var(--plum);border:1.5px solid var(--line)}
 .btn[disabled]{opacity:.55}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--plum2)}
@@ -555,6 +564,7 @@ textarea.inp{min-height:110px;resize:vertical}
 
     <div class="card hero">
       <svg class="deco" viewBox="0 0 100 80"><use href="#emb"/></svg>
+      <div class="news-ext" id="news-ext"><span class="ne-ic">🎉</span><div><b>Katta yangilik!</b><span>Ko'pchilik iltimosiga ko'ra chegirma <b>5-dekabrgacha</b> uzaytirildi</span></div></div>
       <span class="pill">🎓 10 kunlik online kurs</span>
       <h1 class="serif">Grant va xalqaro sertifikatlar sari 10 kun</h1>
       <p>Talaba qizlar uchun: 10 kunda 14 ta xalqaro sertifikat, professional CV va LinkedIn profil.</p>
@@ -818,7 +828,7 @@ textarea.inp{min-height:110px;resize:vertical}
 
       <h3>4. Narx va chegirmalar</h3>
       <p>4.1. Kursning asl narxi — 300 000 so'm.</p>
-      <p>4.2. 2026-yil 30-noyabr soat 23:59 gacha (Toshkent vaqti) aksiya narxi amal qiladi — 99 990 so'm. Shu muddatdan keyin asl narx qo'llanadi.</p>
+      <p>4.2. 2026-yil 4-dekabr soat 23:59 gacha (Toshkent vaqti) aksiya narxi amal qiladi — 99 990 so'm. Shu muddatdan keyin asl narx qo'llanadi.</p>
       <p>4.3. Taklif chegirmalari va taklif narxi:</p>
       <ul>
         <li>taklif havolasi orqali 10 nafar shaxs ro'yxatdan o'tsa — kurs narxiga 10% chegirma;</li>
@@ -972,7 +982,7 @@ const CONFIG = {
   // Narx va karta aslida serverdan (worker.js) keladi; bu yerdagilar server javob berguncha ko'rinadi
   PRICE: 300000,                                   // asl narx
   PROMO_PRICE: 99990,                              // aksiya narxi
-  PROMO_END: '2026-11-30T23:59:59+05:00',          // aksiya tugashi
+  PROMO_END: '2026-12-04T23:59:59+05:00',          // aksiya tugashi (30-noyabrdan uzaytirildi)
   CARD: { number: '5614 6887 0186 6740', holder: 'MAMAZIYOYEVA DIYORA' },
   NEXT_START: '2026-12-05T10:00:00+05:00', // kurs boshlanishi
   TEACHER: {
@@ -1282,9 +1292,11 @@ function fillHome(){
 }
 const MONTHS = ['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
 const uzDate = iso => { const d = new Date(iso); return d.getDate()+'-'+MONTHS[d.getMonth()]; };
-const promoOn = () => Date.now() < new Date(CONFIG.PROMO_END).getTime();
+const promoEndISO = () => { const st = store.get('refstats'); return (st && st.pay && st.pay.promoEnd) || CONFIG.PROMO_END; };
+const promoOn = () => Date.now() < new Date(promoEndISO()).getTime();
 function tick(){
-  const promo = promoOn(), target = promo ? CONFIG.PROMO_END : CONFIG.NEXT_START;
+  const promo = promoOn(), target = promo ? promoEndISO() : CONFIG.NEXT_START;
+  const nb = $('#news-ext'); if (nb) nb.style.display = promo ? 'flex' : 'none';
   const ms = new Date(target) - Date.now(), w = $('#cd-wrap');
   if (ms <= 0){ w.style.display='none'; }
   else {
@@ -1293,7 +1305,7 @@ function tick(){
     $('#cd-d').textContent = Math.floor(ms/864e5); $('#cd-h').textContent = Math.floor(ms/36e5)%24;
     $('#cd-m').textContent = Math.floor(ms/6e4)%60; $('#cd-s').textContent = Math.floor(ms/1e3)%60;
   }
-  $('#h-start').textContent = promo ? '🎓 Kurs '+uzDate(CONFIG.NEXT_START)+' kuni boshlanadi · chegirma '+uzDate(CONFIG.PROMO_END)+'gacha' : '';
+  $('#h-start').textContent = promo ? '🎓 Kurs '+uzDate(CONFIG.NEXT_START)+' kuni boshlanadi · chegirma '+uzDate(promoEndISO())+' 23:59 gacha' : '';
   // to'lov va kurs sahifalaridagi kichik taymer
   let t = '';
   if (promo){ const d=Math.floor(ms/864e5), h=Math.floor(ms/36e5)%24, m=Math.floor(ms/6e4)%60, s=Math.floor(ms/1e3)%60;
@@ -1907,7 +1919,7 @@ setLite(introLite, false);
   introEl.style.setProperty('--dur', (introMin/1000)+'s');
   // matnlar (ism bilan murojaat, o'zini qadrlash, real muddat)
   const nm = (tgUser && tgUser.first_name) || '';
-  const left = Math.max(0, Math.ceil((new Date(CONFIG.PROMO_END).getTime() - Date.now()) / 864e5));
+  const left = Math.max(0, Math.ceil((new Date(promoEndISO()).getTime() - Date.now()) / 864e5));
   const sp = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const lines = [
     [nm ? 'Salom, ' + nm + ' 🌸' : 'Xush kelibsiz 🌸', 'Seni kutib turgan edik'],
