@@ -1478,7 +1478,7 @@ async function loadRes(i, force){
   if (resCache[i] && !force) return resCache[i];
   const r = await send('res', { day:i, pt:PT });
   if (r && r.demo) { resCache[i] = { channel:'', ppt:'', sites:[] }; return resCache[i]; }
-  if (r && r.ok) { resCache[i] = { channel:r.channel||'', ppt:r.ppt||'', pptx:r.pptx||'', pptTitle:r.pptTitle||'', sites:r.sites||[] }; return resCache[i]; }
+  if (r && r.ok) { resCache[i] = { channel:r.channel||'', ppt:r.ppt||'', pptx:r.pptx||((r.ppt||'').replace(/\.html?$/i,'.pptx')), pptTitle:r.pptTitle||'', sites:r.sites||[] }; return resCache[i]; }
   return null;
 }
 function openMat(url){
