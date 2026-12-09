@@ -1460,7 +1460,9 @@ function matBlock(i, open, animate){
     if (!r) pan = '<div class="pan"><div class="emp">⏳ Yuklanmoqda…</div></div>';
     else {
       const rows = [];
-      if (r.ppt) rows.push('<button class="row ppt" data-mu="ppt">📊 <span>'+esc(r.pptTitle||'Bugungi dars taqdimoti')+'</span><span class="go">↗</span></button>');
+      const dn = (i+1)+'-dars '+((CONFIG.DAYS[i]||[])[0]||'');
+      if (r.ppt) rows.push('<button class="row ppt" data-mu="ppt">📊 <span>'+esc(dn+' (HTML)')+'</span><span class="go">↗</span></button>');
+      if (r.pptx) rows.push('<button class="row ppt" data-mu="pptx">📑 <span>'+esc(dn+' (PowerPoint)')+'</span><span class="go">↗</span></button>');
       if ((r.sites||[]).length){
         rows.push('<div class="sec">SERTIFIKAT UCHUN SAYTLAR</div>');
         r.sites.forEach((x,k)=>rows.push('<button class="row" data-mu="s'+k+'">🌐 <span>'+esc(x.n)+'</span><span class="go">↗</span></button>'));
@@ -1476,7 +1478,7 @@ async function loadRes(i, force){
   if (resCache[i] && !force) return resCache[i];
   const r = await send('res', { day:i, pt:PT });
   if (r && r.demo) { resCache[i] = { channel:'', ppt:'', sites:[] }; return resCache[i]; }
-  if (r && r.ok) { resCache[i] = { channel:r.channel||'', ppt:r.ppt||'', pptTitle:r.pptTitle||'', sites:r.sites||[] }; return resCache[i]; }
+  if (r && r.ok) { resCache[i] = { channel:r.channel||'', ppt:r.ppt||'', pptx:r.pptx||'', pptTitle:r.pptTitle||'', sites:r.sites||[] }; return resCache[i]; }
   return null;
 }
 function openMat(url){
@@ -1503,6 +1505,7 @@ async function onMat(e){
   }
   const mu = b.dataset.mu, r = resCache[i]; if (!r) return true;
   if (mu === 'ppt') { if (r.ppt) openMat(r.ppt); }
+  else if (mu === 'pptx') { if (r.pptx) openMat(r.pptx); }
   else { const x = r.sites[+mu.slice(1)]; if (x && x.u) openMat(x.u); }
   return true;
 }
